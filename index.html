@@ -2512,6 +2512,78 @@ body.profile-away #mu{transform:translateY(80px)}
 body.profile-away #mp{transform:translateX(calc(100% + 24px))}
 @media(prefers-reduced-motion:reduce){#mu,#mp,body.profile-away #mu,body.profile-away #mp{transition:none}}
 </style>
+<script>
+(()=>{
+ const lesson=F[1].find(item=>item[0]==='Phát âm');
+ if(!lesson)return;
+ const examples=[
+  ['tužka','tuška','Hữu → vô','ž đứng trước k'],
+  ['otázka','otáska','Hữu → vô','z đứng trước k'],
+  ['prosba','prozba','Vô → hữu','s đứng trước b'],
+  ['kdo','gdo','Vô → hữu','k đứng trước d'],
+  ['led','let','Cuối từ trước khi ngừng','d mất tính hữu thanh'],
+  ['od Petra','ot Petra','Hữu → vô','d đứng trước p ở từ tiếp theo'],
+  ['s bratrem','z bratrem','Vô → hữu','s đứng trước b ở từ tiếp theo'],
+  ['v parku','f parku','Hữu → vô','v đứng trước p']
+ ];
+ const questions=[
+  ['tužka','Hữu → vô','ž đổi thành âm gần š trước k.'],
+  ['prosba','Vô → hữu','s đổi thành âm gần z trước b.'],
+  ['kdo','Vô → hữu','k đổi thành âm gần g trước d.'],
+  ['led','Cuối từ trước khi ngừng','d được đọc gần như t khi ngừng.'],
+  ['od Petra','Hữu → vô','d đổi thành âm gần t trước p.'],
+  ['s bratrem','Vô → hữu','s đổi thành âm gần z trước b.']
+ ];
+ const choices=['Hữu → vô','Vô → hữu','Cuối từ trước khi ngừng'];
+ const listen=word=>'<button type="button" data-s="'+word+'" aria-label="Nghe '+word+'">🔊</button>';
+ const rows=examples.map(([word,heard,kind,why])=>'<tr><td>'+listen(word)+' <b lang="cs">'+word+'</b></td><td lang="cs">['+heard+']</td><td>'+kind+'<br>'+why+'</td></tr>').join('');
+ const quiz=questions.map(([word,answer,why],i)=>'<fieldset><legend>'+ (i+1) +'. <span lang="cs">'+word+'</span> '+listen(word)+'</legend><div class="va-choices">'+choices.map((choice,j)=>'<button type="button" data-va-q="'+i+'" data-va-choice="'+j+'">'+choice+'</button>').join('')+'</div><p class="va-feedback" aria-live="polite"></p></fieldset>').join('');
+ lesson[1]+=`<section id="voicing-lesson" class="box">
+ <h3>Biến âm hữu thanh và vô thanh</h3>
+ <p>Tiếng Séc gọi hiện tượng này là <b>spodoba znělosti</b>. Khi các phụ âm có cặp hữu/vô thanh đứng cạnh nhau, âm trước thường đổi theo âm sau. Chữ viết vẫn giữ nguyên.</p>
+ <h4>Các cặp thường gặp</h4>
+ <p><b>b–p, d–t, ď–ť, g–k, h–ch, v–f, z–s, ž–š</b></p>
+ <p>Vế đầu hữu thanh, vế sau vô thanh. Khi ngừng ở cuối từ, phụ âm hữu thanh có cặp thường được đọc thành âm vô thanh.</p>
+ <h4>Nghe và đọc theo</h4>
+ <p>Bấm 🔊 để nghe từ viết đúng bằng giọng tiếng Séc trên thiết bị. Chữ trong ngoặc vuông là cách ghi gần đúng âm nghe được, không dùng để viết.</p>
+ <div style="overflow-x:auto"><table><thead><tr><th>Từ / cụm từ</th><th>Đọc gần như</th><th>Thay đổi</th></tr></thead><tbody>${rows}</tbody></table></div>
+ <h4>Điều cần nhớ</h4>
+ <p>Quy tắc cũng có thể xảy ra giữa hai từ khi nói liền. Các âm m, n, ň, l, r, j thường không làm âm trước đổi hữu/vô thanh. Riêng v thường không làm âm trước thành hữu thanh, như <b>svolit</b>. Âm ř và một số trường hợp khác có quy tắc riêng.</p>
+ <h4>Thử làm</h4><p>Chọn loại biến âm chính trong mỗi ví dụ.</p>
+ <div class="va-quiz">${quiz}</div><p class="va-score" aria-live="polite">Đã trả lời 0/${questions.length} câu.</p>
+ <button type="button" class="va-reset">Làm lại</button>
+ <p>Nguồn tham khảo <a href="https://prirucka.ujc.cas.cz/?id=908" target="_blank" rel="noopener">Viện Ngôn ngữ Séc</a>.</p>
+ </section>
+ <style>
+ #voicing-lesson fieldset{border:1px solid var(--line);border-radius:12px;margin:12px 0;padding:10px;min-width:0}
+ #voicing-lesson .va-choices{display:flex;flex-wrap:wrap;gap:6px}
+ #voicing-lesson button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+ #voicing-lesson .va-feedback{min-height:1.6em}
+ #voicing-lesson th{text-align:left;padding:7px 4px}
+ </style>`;
+ document.addEventListener('click',e=>{
+  const root=e.target.closest('#voicing-lesson');if(!root)return;
+  const button=e.target.closest('[data-va-q]');
+  function score(){
+   const answered=root.querySelectorAll('.va-quiz [aria-pressed="true"]');
+   const correct=Array.from(answered).filter(b=>choices[Number(b.dataset.vaChoice)]===questions[Number(b.dataset.vaQ)][1]).length;
+   root.querySelector('.va-score').textContent='Đã trả lời '+answered.length+'/'+questions.length+' câu · Đúng '+correct+'.';
+  }
+  if(button){
+   const i=Number(button.dataset.vaQ),q=questions[i],box=button.closest('fieldset');
+   box.querySelectorAll('[data-va-q]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
+   box.querySelector('.va-feedback').textContent=(choices[Number(button.dataset.vaChoice)]===q[1]?'Đúng! ':'Chưa đúng. '+q[1]+'. ')+q[2];
+   score();
+  }
+  if(e.target.closest('.va-reset')){
+   root.querySelectorAll('[data-va-q]').forEach(b=>b.setAttribute('aria-pressed','false'));
+   root.querySelectorAll('.va-feedback').forEach(p=>p.textContent='');
+   score();
+  }
+ });
+})();
+</script>
+
 </body></html>
 
 <style>
