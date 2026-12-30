@@ -3087,3 +3087,5 @@ play(b.classList.contains('pet')?[520,780,1040]:[440],.07)},true);
 let prev='';new MutationObserver(()=>{const r=document.getElementById('r'),t=r?r.textContent:'';if(t&&t!==prev)play(t.startsWith('Đúng')?[523,659,784,1047]:[300,220],.11);prev=t}).observe(document.getElementById('view'),{subtree:true,childList:true,characterData:true});
 document.getElementById('view').addEventListener('change',e=>{if(e.target.type==='checkbox'&&e.target.checked)play([523,659,784,1047])})})();
 </script>
+
+<script src="account.js"></script>
