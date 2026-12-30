@@ -1,8 +1,8 @@
 (()=>{
 /* ===== CHỈ CẦN SỬA 2 DÒNG NÀY ===== */
 const CFG=Object.assign({
-  url:'DIEN_PROJECT_URL',        // dạng https://xxxx.supabase.co
-  key:'DIEN_PUBLISHABLE_KEY',    // dạng sb_publishable_... (KHÔNG dùng secret key)
+  url:'https://pairybjfenrfnyagrplx.supabase.co',        // dạng https://xxxx.supabase.co
+  key:'sb_publishable_ZnsLf3nhUn09zknvqLVPhQ_MkEZ8lsl',    // dạng sb_publishable_... (KHÔNG dùng secret key)
   google:true, facebook:false
 },window.CZ_CONFIG||{});
 /* ================================= */
