@@ -129,6 +129,7 @@ function gate(){
   let skip;try{skip=sessionStorage.getItem('czskip')}catch(e){}
   if(user||skip||dlg.open)return;
   dlg.classList.add('full');paint();dlg.showModal();
+  document.documentElement.classList.remove('czgate');
 }
 function banner(){
   if($('aban'))return;
@@ -140,7 +141,7 @@ $('ax').onclick=()=>{if(!user)try{sessionStorage.setItem('czskip','1')}catch(e){
 dlg.addEventListener('cancel',e=>{if(dlg.classList.contains('full'))e.preventDefault()});
 $('asw').onclick=()=>{mode=mode==='in'?'up':'in';msg('');paint()};
 $('ago').onclick=async()=>{
-  if(!sb)return;
+  if(!sb)return msg(CFG.url.startsWith('https://')?'Đang kết nối, thử lại sau vài giây.':'Tính năng tài khoản chưa được bật.');
   const email=$('ae').value.trim(),password=$('ap').value;
   if(!email||password.length<8)return msg('Nhập email và mật khẩu từ 8 ký tự.');
   msg('Đang xử lý…');
@@ -165,6 +166,7 @@ function onUser(u){
   if(!u){user=null;paint();gate();return}
   if(user&&user.id===u.id)return;
   user=u;
+  document.documentElement.classList.remove('czgate');
   if(dlg.classList.contains('full'))dlg.close();
   const owner=get('czsync_owner');
   if(!owner&&!get('czsync_backup'))put('czsync_backup',JSON.stringify(Object.fromEntries(keys().map(k=>[k,get(k)]))));
@@ -180,6 +182,7 @@ function start(){
   addEventListener('online',()=>{if(user)sync(false)});
 }
 paint();
+if(!get('czsync_owner'))gate();
 if(!CFG.url.startsWith('https://')){gate();return}
 if(window.supabase)return start();
 const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js';sc.onload=start;sc.onerror=gate;document.head.append(sc);
